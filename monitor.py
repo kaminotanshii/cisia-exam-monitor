@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 
 from config import CALENDAR_URL, REQUEST_TIMEOUT
 from storage import load_state, save_state
+from email_sender import send_notification
 
 
 def normalize(value):
@@ -138,11 +139,6 @@ def get_seat_count(session):
 
 
 def check_calendar():
-    """
-    Fetch calendar and compare it with saved state.
-    Returns a report without sending Telegram messages.
-    """
-
     sessions = get_calendar()
 
     previous_state = load_state()
@@ -170,13 +166,6 @@ def check_calendar():
 
 
 def run_monitor():
-    """
-    Check CISIA, send notifications for newly available sessions,
-    and save the updated state.
-    """
-
-    from telegram_sender import send_notification
-
     result = check_calendar()
 
     for session in result["newly_available"]:
